@@ -15,6 +15,8 @@ export default function ZonesEditor({ bytes, signataires, setSignataires, fields
   const [dims1, setDims1] = useState([]);   // dimensions d'origine (points)
   const [err, setErr] = useState('');
   const [actif, setActif] = useState(0);
+  const [ajoutOuvert, setAjoutOuvert] = useState(false);
+  const [nouveauNom, setNouveauNom] = useState('');
 
   useEffect(() => {
     let annule = false;
@@ -46,9 +48,11 @@ export default function ZonesEditor({ bytes, signataires, setSignataires, fields
   }, [bytes]);
 
   function ajouterSignataire() {
-    const label = prompt('Nom du signataire (ex : Le Client, Le Prestataire…) :', `Signataire ${signataires.length + 1}`);
-    if (!label || !label.trim()) return;
-    setSignataires((s) => [...s, { id: crypto.randomUUID(), label: label.trim() }]);
+    const label = nouveauNom.trim();
+    if (!label) return;
+    setSignataires((s) => [...s, { id: crypto.randomUUID(), label }]);
+    setNouveauNom('');
+    setAjoutOuvert(false);
   }
   function supprimerSignataire(idx) {
     if (signataires.length <= 1) { alert('Il faut au moins un signataire.'); return; }
@@ -115,9 +119,26 @@ export default function ZonesEditor({ bytes, signataires, setSignataires, fields
               </span>
             );
           })}
-          <button type="button" className="btn btn-ghost btn-small" onClick={ajouterSignataire}>
-            + Ajouter un signataire
-          </button>
+          {ajoutOuvert ? (
+            <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+              <input
+                value={nouveauNom}
+                onChange={(e) => setNouveauNom(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') ajouterSignataire();
+                  if (e.key === 'Escape') { setAjoutOuvert(false); setNouveauNom(''); }
+                }}
+                placeholder={`Ex : Signataire ${signataires.length + 1}`}
+                style={{ width: 210, padding: '7px 12px', fontSize: '.85rem' }}
+                autoFocus
+              />
+              <button type="button" className="btn btn-small" onClick={ajouterSignataire}>Ajouter</button>
+            </span>
+          ) : (
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => setAjoutOuvert(true)}>
+              + Ajouter un signataire
+            </button>
+          )}
         </div>
         <div className="err" style={{ display: err ? 'block' : 'none' }}>{err}</div>
       </div>

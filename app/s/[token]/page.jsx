@@ -45,5 +45,9 @@ export default async function PageSignature({ params }) {
     })),
   };
 
-  return <SignClient token={token} meta={meta} />;
+  return (
+    <div className="container">
+      <SignClient token={token} meta={meta} />
+    </div>
+  );
 }

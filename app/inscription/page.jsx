@@ -10,6 +10,7 @@ export default function Inscription() {
     prenom: '', nom: '', telephone: '', entreprise: '', email: '', password: '',
   });
   const [err, setErr] = useState('');
+  const [info, setInfo] = useState('');
   const [occupe, setOccupe] = useState(false);
 
   function maj(k) {
@@ -47,8 +48,8 @@ export default function Inscription() {
       } else {
         // Confirmation d'e-mail activée : demander de confirmer
         setErr('');
-        alert('Compte créé ! Consulte ta boîte e-mail pour confirmer, puis connecte-toi.');
-        router.push('/connexion');
+        setInfo('Compte créé ! Consulte ta boîte e-mail pour confirmer, puis connecte-toi.');
+        setTimeout(() => router.push('/connexion'), 2600);
       }
     } catch (ex) {
       setErr(ex.message || 'Erreur lors de la création du compte.');
@@ -57,6 +58,7 @@ export default function Inscription() {
   }
 
   return (
+    <div className="container">
     <div className="card ornate" style={{ maxWidth: 560, margin: '30px auto' }}>
       <h2>Créer un compte gratuit</h2>
       <p className="hint">Aucune carte bancaire. Ton e-mail sert d'identifiant.</p>
@@ -86,6 +88,7 @@ export default function Inscription() {
         <label>Mot de passe (6 caractères min.) *</label>
         <input type="password" value={form.password} onChange={maj('password')} required minLength={6} />
         <div className="err" style={{ display: err ? 'block' : 'none' }}>{err}</div>
+        <div className="ok-msg" style={{ display: info ? 'block' : 'none' }}>{info}</div>
         <p style={{ marginTop: 16 }}>
           <button className="btn btn-gold" disabled={occupe}>
             {occupe ? 'Création…' : 'Créer mon compte'}
@@ -96,6 +99,7 @@ export default function Inscription() {
           <a href="/confidentialite">Protection de tes données</a>
         </p>
       </form>
+      </div>
     </div>
   );
 }

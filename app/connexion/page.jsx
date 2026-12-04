@@ -30,6 +30,7 @@ export default function Connexion() {
   }
 
   return (
+    <div className="container">
     <div className="card ornate" style={{ maxWidth: 480, margin: '40px auto' }}>
       <h2>Connexion</h2>
       <form onSubmit={soumettre}>
@@ -45,6 +46,7 @@ export default function Connexion() {
           Pas encore de compte ? <a href="/inscription">Créer un compte gratuit</a>
         </p>
       </form>
+      </div>
     </div>
   );
 }

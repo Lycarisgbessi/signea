@@ -48,7 +48,7 @@ export default function Tableau() {
   if (!pret) return <p className="hint">Chargement…</p>;
 
   return (
-    <>
+    <div className="container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '14px 0' }}>
         <h1 style={{ margin: 0, fontSize: '1.4rem', color: 'var(--accent)' }}>Mes documents</h1>
         <Link className="btn btn-gold" href="/tableau/nouveau">+ Nouveau document</Link>
@@ -88,6 +88,6 @@ export default function Tableau() {
           </table>
         </div>
       )}
-    </>
+    </div>
   );
 }

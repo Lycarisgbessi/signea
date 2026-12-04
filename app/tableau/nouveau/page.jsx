@@ -174,7 +174,7 @@ export default function NouveauDocument() {
   if (!user) return <p className="hint">Chargement…</p>;
 
   return (
-    <>
+    <div className="container">
       <h1 style={{ color: 'var(--accent)', fontSize: '1.4rem' }}>Nouveau document</h1>
 
       {etape === 1 && (
@@ -300,6 +300,6 @@ export default function NouveauDocument() {
           </p>
         </div>
       )}
-    </>
+    </div>
   );
 }

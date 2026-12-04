@@ -27,12 +27,12 @@ function Flourish() {
   );
 }
 
-// Titre révélé mot à mot — les mots d'or en serif italique scintillant
+// Titre révélé mot à mot — les mots d'or en serif italique
 const L1 = ['Signer', 'est', 'un'];
 const L2 = ['Nous', 'en', 'avons', 'fait', 'un'];
 function TitreAnime() {
   let i = 0;
-  const delai = () => `${(i++) * 90}ms`;
+  const delai = () => `${i++ * 90}ms`;
   return (
     <h1>
       {L1.map((m) => (
@@ -48,7 +48,7 @@ function TitreAnime() {
   );
 }
 
-// Maquettes CSS pures : contrat + téléphone qui signe
+// Maquettes CSS : contrat + téléphone qui signe — inclinables à la souris
 function DemoScene() {
   return (
     <div className="demo-scene" aria-hidden="true">
@@ -56,7 +56,7 @@ function DemoScene() {
         <div style={{ height: 10, width: '44%', borderRadius: 5, background: 'var(--grad-gold)' }} />
         <div className="mline" /><div className="mline" /><div className="mline w" />
         <div className="mline" /><div className="mline w" /><div className="mline g" />
-        <div style={{ height: 1, background: 'var(--line)', margin: '14px 0' }} />
+        <div className="hr" />
         <div className="mline" style={{ width: '38%' }} /><div className="mline" />
         <div className="sigspot">
           <svg viewBox="0 0 160 40" fill="none" style={{ width: '70%' }}>
@@ -97,9 +97,9 @@ const ETAPES = [
 
 const FEATURES = [
   ['✦', 'Détection automatique des zones', 'Les mentions « Signature », « Visa », les lignes pointillées : repérées pour vous, en un instant.'],
-  ['✦', 'Multi-signataires libres', 'Chacun sa zone, dans n\u2019importe quel ordre — sans compte pour les signataires.'],
+  ['✦', 'Multi-signataires libres', 'Chacun sa zone, dans n’importe quel ordre — sans compte pour les signataires.'],
   ['✦', 'Dessin ou image importée', 'Au doigt, à la souris, ou importez votre signature et votre cachet : fond transparent automatique.'],
-  ['✦', 'Suivi en direct', 'Le PDF signé paraît dans votre tableau de bord à l\u2019instant même. Sans e-mail, sans WhatsApp.'],
+  ['✦', 'Suivi en direct', 'Le PDF signé paraît dans votre tableau de bord à l’instant même. Sans e-mail, sans WhatsApp.'],
   ['✦', 'Téléphone comme ordinateur', 'Aucune installation : un simple lien, une belle page, une signature. Partout.'],
   ['✦', 'Gratuit à vie', 'Aucune limite de documents ni de signatures. Votre seul investissement : votre nom de domaine.'],
 ];
@@ -107,7 +107,7 @@ const FEATURES = [
 export default function Accueil() {
   return (
     <>
-      {/* ═══ HÉROS CINÉMATIQUE ═══ */}
+      {/* HÉROS — pleine largeur */}
       <section className="hero">
         <ParticleField />
         <div className="spotlight" />
@@ -131,107 +131,115 @@ export default function Accueil() {
         <div className="scroll-hint">défiler</div>
       </section>
 
-      {/* ═══ BANDEAU DÉFILANT ═══ */}
+      {/* BANDEAU DÉFILANT */}
       <div className="ticker" aria-hidden="true">
         <div className="ticker-track">
-          {Array.from({ length: 2 }).map((_, half) => (
+          {Array.from({ length: 2 }).map((_, half) =>
             Array.from({ length: 4 }).map((_, i) => (
               <span key={`${half}-${i}`}>
                 Signéa <i>✦</i> Signature électronique premium <i>✦</i> Conçu par EINSOF DIGIT <i>✦</i>
               </span>
             ))
+          )}
+        </div>
+      </div>
+
+      {/* DÉMO VISUELLE — mesh pleine largeur */}
+      <section className="mesh">
+        <div className="mesh-inner">
+          <div className="demo">
+            <Reveal>
+              <div className="demo-copy">
+                <span className="eyebrow" style={{ animation: 'none' }}>L'expérience, en vrai</span>
+                <h3 style={{ marginTop: 14, fontSize: 'clamp(1.35rem,3vw,1.85rem)' }}>
+                  Une page de signature que vos clients n'oublieront pas.
+                </h3>
+                <p>
+                  Fini les PDF tristes envoyés en pièce jointe. Chaque signataire ouvre un lien
+                  élégant, lit le document, trace sa signature — ou importe son cachet —
+                  et repart avec sa copie officielle.
+                </p>
+                <ul>
+                  <li>Signature dessinée ou image importée, fond transparent automatique</li>
+                  <li>Zones de signature pulsantes : impossible de se perdre</li>
+                  <li>Copie téléchargée instantanément après validation</li>
+                  <li>Vous voyez chaque signature arriver en direct</li>
+                </ul>
+              </div>
+            </Reveal>
+            <Reveal delay={150}>
+              <DemoScene />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* FONCTIONNEMENT */}
+      <div className="container">
+        <div className="section-head" style={{ marginTop: 'clamp(34px,6vw,58px)' }}>
+          <span className="eyebrow">Le fonctionnement</span>
+          <h2>Trois gestes, et c'est signé.</h2>
+          <p>Sans formation, sans installation, sans engagement.</p>
+        </div>
+        <div id="fonctionnement" className="steps3">
+          {ETAPES.map(([num, titre, texte], i) => (
+            <Reveal key={num} delay={i * 140}>
+              <div className="card ornate">
+                <span className="roman">{num}</span>
+                <h3>{titre}</h3>
+                <p className="hint" style={{ margin: 0, lineHeight: 1.7 }}>{texte}</p>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>
 
-      {/* ═══ DÉMO VISUELLE ═══ */}
-      <div className="mesh" style={{ margin: '34px calc(50% - 50vw) 0', padding: 'clamp(30px,6vw,56px) clamp(18px,4vw,44px)' }}>
-        <div className="demo">
-          <Reveal>
-            <div className="demo-copy">
-              <span className="eyebrow" style={{ animation: 'none' }}>L'expérience, en vrai</span>
-              <h3 style={{ marginTop: 14 }}>
-                Une page de signature que vos clients<br />n'oublieront pas.
-              </h3>
-              <p>
-                Fini les PDF tristes envoyés en pièce jointe. Chaque signataire ouvre un lien
-                élégant, lit le document, trace sa signature — ou importe son cachet —
-                et repart avec sa copie officielle.
-              </p>
-              <ul>
-                <li>Signature dessinée ou image importée, fond transparent automatique</li>
-                <li>Zones de signature pulsantes : impossible de se perdre</li>
-                <li>Copie téléchargée instantanément après validation</li>
-                <li>Vous voyez chaque signature arriver en direct</li>
-              </ul>
-            </div>
-          </Reveal>
-          <Reveal delay={150}>
-            <DemoScene />
-          </Reveal>
+      {/* MANIFESTE */}
+      <div className="container">
+        <Reveal>
+          <section className="manifesto">
+            <span className="dia">✦ ✦ ✦</span>
+            <blockquote>
+              Un contrat signé en ligne peut être simple, rapide —
+              <em> et d'une élégance rare.</em>
+            </blockquote>
+            <span className="sig">La conviction {SITE.nom}</span>
+          </section>
+        </Reveal>
+      </div>
+
+      {/* FONCTIONNALITÉS */}
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Haute facture</span>
+          <h2>Pensé dans les moindres détails.</h2>
         </div>
-      </div>
-
-      {/* ═══ FONCTIONNEMENT ═══ */}
-      <div className="section-head">
-        <span className="eyebrow">Le fonctionnement</span>
-        <h2>Trois gestes, et c'est signé.</h2>
-        <p>Sans formation, sans installation, sans engagement.</p>
-      </div>
-
-      <div id="fonctionnement" className="steps3">
-        {ETAPES.map(([num, titre, texte], i) => (
-          <Reveal key={num} delay={i * 140}>
-            <div className="card ornate">
-              <span className="roman">{num}</span>
-              <h3>{titre}</h3>
-              <p className="hint" style={{ margin: 0, lineHeight: 1.7 }}>{texte}</p>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-
-      {/* ═══ MANIFESTE ═══ */}
-      <Reveal>
-        <section className="manifesto">
-          <span className="dia">✦ ✦ ✦</span>
-          <blockquote>
-            Un contrat signé en ligne peut être simple, rapide —
-            <em> et d'une élégance rare.</em>
-          </blockquote>
-          <span className="sig">La conviction {SITE.nom}</span>
-        </section>
-      </Reveal>
-
-      {/* ═══ FONCTIONNALITÉS ═══ */}
-      <div className="section-head">
-        <span className="eyebrow">Haute facture</span>
-        <h2>Pensé dans les moindres détails.</h2>
-      </div>
-
-      <div className="features">
-        {FEATURES.map(([ico, titre, texte], i) => (
-          <Reveal key={titre} delay={(i % 3) * 100}>
-            <div className="card feat">
-              <span className="ico">{ico}</span>
-              <div>
-                <h3>{titre}</h3>
-                <p className="hint">{texte}</p>
+        <div className="features">
+          {FEATURES.map(([ico, titre, texte], i) => (
+            <Reveal key={titre} delay={(i % 3) * 100}>
+              <div className="card feat">
+                <span className="ico">{ico}</span>
+                <div>
+                  <h3>{titre}</h3>
+                  <p className="hint">{texte}</p>
+                </div>
               </div>
-            </div>
-          </Reveal>
-        ))}
+            </Reveal>
+          ))}
+        </div>
       </div>
 
-      {/* ═══ APPEL À L'ACTION ═══ */}
-      <Reveal>
-        <div className="cta-band">
-          <h2>Prêt à donner du poids à vos signatures ?</h2>
-          <p>Vos contrats méritent l'allure d'un document officiel.</p>
-          <Link className="btn" href="/inscription">Créer mon compte gratuit</Link>
-          <p className="hint">Gratuit à vie · Sans carte bancaire · Conçu par EINSOF DIGIT</p>
-        </div>
-      </Reveal>
+      {/* APPEL À L'ACTION */}
+      <div className="container">
+        <Reveal>
+          <div className="cta-band">
+            <h2>Prêt à donner du poids à vos signatures ?</h2>
+            <p>Vos contrats méritent l'allure d'un document officiel.</p>
+            <Link className="btn" href="/inscription">Créer mon compte gratuit</Link>
+            <p className="hint">Gratuit à vie · Sans carte bancaire · Conçu par EINSOF DIGIT</p>
+          </div>
+        </Reveal>
+      </div>
     </>
   );
 }

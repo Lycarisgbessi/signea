@@ -4,6 +4,7 @@ export const metadata = { title: `Confidentialité — ${SITE.nom}` };
 
 export default function Confidentialite() {
   return (
+    <div className="container">
     <div className="card" style={{ maxWidth: 720, margin: '30px auto' }}>
       <h2>Protection de tes données</h2>
       <p>
@@ -39,6 +40,7 @@ export default function Confidentialite() {
         entre les parties. Pour les actes exigeant une signature certifiée, recours à
         un prestataire qualifié.
       </p>
+    </div>
     </div>
   );
 }

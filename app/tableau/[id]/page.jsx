@@ -67,7 +67,7 @@ export default function DocumentDetail() {
   const derniereSign = dernier(doc.signataires || []);
 
   return (
-    <>
+    <div className="container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <h1 style={{ margin: 0, fontSize: '1.4rem', color: 'var(--accent)' }}>{doc.titre}</h1>
         <span className={`statut ${doc.status}`}>
@@ -132,6 +132,6 @@ export default function DocumentDetail() {
       <p>
         <button className="btn btn-ghost btn-small" onClick={supprimer}>🗑 Supprimer ce document</button>
       </p>
-    </>
+    </div>
   );
 }
