@@ -57,7 +57,7 @@ export default function Inscription() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: 560, margin: '30px auto' }}>
+    <div className="card ornate" style={{ maxWidth: 560, margin: '30px auto' }}>
       <h2>Créer un compte gratuit</h2>
       <p className="hint">Aucune carte bancaire. Ton e-mail sert d'identifiant.</p>
       <form onSubmit={soumettre}>

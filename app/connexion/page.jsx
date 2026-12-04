@@ -30,7 +30,7 @@ export default function Connexion() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: 480, margin: '40px auto' }}>
+    <div className="card ornate" style={{ maxWidth: 480, margin: '40px auto' }}>
       <h2>Connexion</h2>
       <form onSubmit={soumettre}>
         <label>E-mail</label>

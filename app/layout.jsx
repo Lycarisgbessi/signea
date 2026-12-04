@@ -25,13 +25,16 @@ export default function RootLayout({ children }) {
         <main>{children}</main>
         <footer className="footer">
           <div className="brandline">{SITE.nom}</div>
+          <div className="baseline">Signature électronique premium</div>
           <div>
-            Signature électronique premium · <a href="/confidentialite">Confidentialité</a>
+            <a href="/confidentialite">Protection des données</a>
           </div>
           <div className="eind">
             Conçu par <b>{SITE.auteur}</b>
           </div>
-          <div style={{ marginTop: 4 }}>© {new Date().getFullYear()} {SITE.auteur} — Tous droits réservés</div>
+          <div className="fine">
+            Fait avec exigence à Conakry · © {new Date().getFullYear()} {SITE.auteur} — Tous droits réservés
+          </div>
         </footer>
       </body>
     </html>
