@@ -1,13 +1,19 @@
 import './globals.css';
-import { Playfair_Display, Inter } from 'next/font/google';
+import { Playfair_Display, Inter, Space_Grotesk } from 'next/font/google';
 import Header from '@/components/Header';
+import ScrollProgress from '@/components/ScrollProgress';
 import { SITE } from '@/lib/config';
 
 const display = Playfair_Display({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
+  weight: ['500', '600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-display',
+});
+const grotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['500', '700'],
+  variable: '--font-grotesk',
 });
 const sans = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -19,8 +25,9 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" className={`${display.variable} ${sans.variable}`}>
+    <html lang="fr" className={`${display.variable} ${grotesk.variable} ${sans.variable}`}>
       <body>
+        <ScrollProgress />
         <Header />
         <main>{children}</main>
         <footer className="footer">
