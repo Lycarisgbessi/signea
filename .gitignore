@@ -1,0 +1,13 @@
+# dépendances et build
+node_modules/
+.next/
+out/
+
+# secrets — JAMAIS sur GitHub
+.env
+.env.local
+.env*.local
+
+# divers
+*.log
+.DS_Store
