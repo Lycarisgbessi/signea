@@ -8,16 +8,16 @@ import { couleurSignataire } from '@/lib/coords';
 //   · clic sur une zone existante → passe la zone au signataire suivant
 //   · double-clic sur une zone    → supprime la zone
 //   · double-clic sur un signataire → le retire (et ses zones)
+// Rendu en DEUX phases : (A) analyse du PDF → comptage des pages,
+// (B) dessin des canvases une fois tous les cadres montés.
 // fields : [{id, sigId, page, xPct, yPct, wPct, hPct}]  (% de chaque page)
 export default function ZonesEditor({ bytes, signataires, setSignataires, fields, setFields }) {
   const wrapsRef = useRef([]);
-  const [dimsR, setDimsR] = useState([]);   // dimensions rendues (px)
-  const [dims1, setDims1] = useState([]);   // dimensions d'origine (points)
+  const [dims1, setDims1] = useState([]);   // dimensions d'origine (points) — 1 entrée par page
   const [err, setErr] = useState('');
   const [actif, setActif] = useState(0);
-  const [ajoutOuvert, setAjoutOuvert] = useState(false);
-  const [nouveauNom, setNouveauNom] = useState('');
 
+  // Phase A : analyse du PDF (nombre de pages + dimensions), sans dessin
   useEffect(() => {
     let annule = false;
     (async () => {
@@ -25,27 +25,46 @@ export default function ZonesEditor({ bytes, signataires, setSignataires, fields
         const pdfjs = await import('pdfjs-dist');
         pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
         const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
-        const rendus = [];
         const origine = [];
         for (let i = 0; i < doc.numPages; i++) {
-          const page = await doc.getPage(i + 1);
-          const vp1 = page.getViewport({ scale: 1 });
-          origine[i] = { w: vp1.width, h: vp1.height };
-          const largeurCible = Math.min(760, wrapsRef.current[i]?.clientWidth || 760);
-          const vp = page.getViewport({ scale: largeurCible / vp1.width });
-          const canvas = wrapsRef.current[i]?.querySelector('canvas');
-          if (!canvas) continue;
-          canvas.width = vp.width; canvas.height = vp.height;
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-          rendus[i] = { w: vp.width, h: vp.height };
+          const vp = await (await doc.getPage(i + 1)).getViewport({ scale: 1 });
+          origine[i] = { w: vp.width, h: vp.height };
         }
-        if (!annule) { setDimsR(rendus); setDims1(origine); }
+        if (!annule) setDims1(origine);
       } catch (ex) {
         if (!annule) setErr('Impossible de lire ce PDF : ' + (ex.message || ex));
       }
     })();
     return () => { annule = true; };
   }, [bytes]);
+
+  // Phase B : dessin — exécuté APRÈS que dims1 ait monté tous les cadres de pages
+  useEffect(() => {
+    if (dims1.length === 0) return;
+    let annule = false;
+    (async () => {
+      try {
+        const pdfjs = await import('pdfjs-dist');
+        pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+        const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+        for (let i = 0; i < doc.numPages; i++) {
+          const wrap = wrapsRef.current[i];
+          const canvas = wrap?.querySelector('canvas');
+          if (!canvas) continue;
+          const page = await doc.getPage(i + 1);
+          const vp1 = page.getViewport({ scale: 1 });
+          const largeurCible = Math.min(760, wrap.clientWidth || 760);
+          const vp = page.getViewport({ scale: largeurCible / vp1.width });
+          canvas.width = Math.round(vp.width);
+          canvas.height = Math.round(vp.height);
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        }
+      } catch (ex) {
+        if (!annule) setErr('Rendu des pages impossible : ' + (ex.message || ex));
+      }
+    })();
+    return () => { annule = true; };
+  }, [dims1, bytes]);
 
   function ajouterSignataire() {
     const label = nouveauNom.trim();
@@ -143,42 +162,44 @@ export default function ZonesEditor({ bytes, signataires, setSignataires, fields
         <div className="err" style={{ display: err ? 'block' : 'none' }}>{err}</div>
       </div>
 
+      {dims1.length === 0 && !err && (
+        <p className="hint" style={{ textAlign: 'center' }}>Chargement des pages…</p>
+      )}
+
       <div className="pages">
-        {(dims1.length ? dims1 : [null]).map((dim, i) =>
-          dim === null && err ? null : (
-            <div key={i}>
-              <span className="pagenum">Page {i + 1}</span>
-              <div className="pageWrap" ref={(el) => (wrapsRef.current[i] = el)}>
-                <canvas />
-                <div className="overlay" onClick={(e) => cliquerPage(e, i)}>
-                  {zonesDe(i).map((f) => {
-                    const idx = signataires.findIndex((s) => s.id === f.sigId);
-                    return (
-                      <div
-                        key={f.id}
-                        className="zone"
-                        style={{
-                          left: `${f.xPct * 100}%`, top: `${f.yPct * 100}%`,
-                          width: `${f.wPct * 100}%`, height: `${f.hPct * 100}%`,
-                          borderColor: couleurSignataire(idx),
-                          background: couleurSignataire(idx) + '18',
-                        }}
-                        title="Clic : changer de signataire · double-clic : supprimer"
-                        onClick={(e) => { e.stopPropagation(); cyclerZone(f); }}
-                        onDoubleClick={(e) => {
-                          e.stopPropagation();
-                          setFields((all) => all.filter((z) => z.id !== f.id));
-                        }}
-                      >
-                        <span>{signataires[idx]?.label}</span>
-                      </div>
-                    );
-                  })}
-                </div>
+        {dims1.map((dim, i) => (
+          <div key={i}>
+            <span className="pagenum">Page {i + 1} / {dims1.length}</span>
+            <div className="pageWrap" ref={(el) => (wrapsRef.current[i] = el)}>
+              <canvas />
+              <div className="overlay" onClick={(e) => cliquerPage(e, i)}>
+                {zonesDe(i).map((f) => {
+                  const idx = signataires.findIndex((s) => s.id === f.sigId);
+                  return (
+                    <div
+                      key={f.id}
+                      className="zone"
+                      style={{
+                        left: `${f.xPct * 100}%`, top: `${f.yPct * 100}%`,
+                        width: `${f.wPct * 100}%`, height: `${f.hPct * 100}%`,
+                        borderColor: couleurSignataire(idx),
+                        background: couleurSignataire(idx) + '18',
+                      }}
+                      title="Clic : changer de signataire · double-clic : supprimer"
+                      onClick={(e) => { e.stopPropagation(); cyclerZone(f); }}
+                      onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        setFields((all) => all.filter((z) => z.id !== f.id));
+                      }}
+                    >
+                      <span>{signataires[idx]?.label}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          )
-        )}
+          </div>
+        ))}
       </div>
     </div>
   );
